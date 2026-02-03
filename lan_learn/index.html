@@ -74,7 +74,7 @@
               <input
                 type="text"
                 id="learner-input"
-                placeholder="Enter Learner's Name"
+                placeholder="Enter Learner's Name (or comma-separated names for group)"
                 class="border p-2 rounded mr-2"
               />
               <button
@@ -82,6 +82,13 @@
                 class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
               >
                 Add Learner
+              </button>
+              <button
+                id="add-group-btn"
+                class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600"
+                title="Add 4 learners at once (comma-separated names)"
+              >
+                Add 4-Person Group
               </button>
             </div>
 
@@ -165,22 +172,114 @@
             <span id="speed-value" class="speed-value">3.0s</span>
           </div>
 
-          <!-- Conversation Block with Navigation Buttons -->
-          <div class="conversation-block">
-            <!-- Navigation Buttons on the right side -->
-            <div class="btn-cons">
-              <button class="btn-up-dw" id="prev-line-btn">
-                <i data-lucide="arrow-up"></i>
-              </button>
-              <button class="btn-up-dw" id="next-line-btn">
-                <i data-lucide="arrow-down"></i>
-              </button>
-              <button class="btn-up-dw btn-toggle-auto" id="toggle-auto-advance-btn" title="Pause auto scroll" aria-label="Pause auto scroll">
-                <i data-lucide="pause"></i>
-              </button>
+          <!-- Conversation Mode Selection -->
+          <div class="mode-selection-control" id="mode-selection-control">
+            <button class="mode-selection-btn" id="mode-selection-btn">
+              <span id="current-mode-text">Group Mode</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="mode-dropdown" id="mode-dropdown" style="display: none;">
+              <div class="mode-option-header">Select Conversation Mode</div>
+              
+              <!-- All Learners Mode Option -->
+              <div class="mode-option" data-mode="random">
+                <div class="mode-option-title">
+                  <input type="radio" name="conversation-mode" id="mode-random" value="random">
+                  <label for="mode-random">All Learners</label>
+                </div>
+                <div class="mode-option-desc">All learners participate, assigned randomly with no repeats within conversation</div>
+              </div>
+              
+              <!-- Group Mode Option -->
+              <div class="mode-option" data-mode="group">
+                <div class="mode-option-title">
+                  <input type="radio" name="conversation-mode" id="mode-group" value="group" checked>
+                  <label for="mode-group">Group Mode</label>
+                </div>
+                <div class="mode-option-desc">4 participants per group for 4 conversations</div>
+                
+                <!-- Group Mode Sub-options -->
+                <div class="group-sub-options" id="group-sub-options">
+                  <div class="sub-option">
+                    <input type="radio" name="group-selection" id="group-auto" value="auto" checked>
+                    <label for="group-auto">Auto: Randomly select 4 participants</label>
+                  </div>
+                  <div class="sub-option">
+                    <input type="radio" name="group-selection" id="group-manual" value="manual">
+                    <label for="group-manual">Manual: Select 4 participants or more</label>
+                  </div>
+                  
+                  <!-- Manual Selection Panel -->
+                  <div class="manual-selection-panel" id="manual-selection-panel" style="display: none;">
+                    <div class="manual-selection-instruction">Select 4 participants or more:</div>
+                    <div class="manual-participants-list" id="manual-participants-list">
+                      <!-- Will be populated dynamically -->
+                    </div>
+                    <div class="manual-selection-count">
+                      Selected: <span id="manual-selection-count">0</span> (minimum 4)
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Conversation Length Control -->
+              <div class="conversation-length-control">
+                <label for="conversation-length">Conversation Length:</label>
+                <div class="length-selection-options">
+                  <div class="length-option-buttons">
+                    <button type="button" class="length-btn active" data-length="auto">Auto</button>
+                    <button type="button" class="length-btn" data-length="4">4</button>
+                    <button type="button" class="length-btn" data-length="8">8</button>
+                    <button type="button" class="length-btn" data-length="12">12</button>
+                    <button type="button" class="length-btn" data-length="manual">Manual</button>
+                  </div>
+                  <div class="manual-length-input" id="manual-length-input" style="display: none;">
+                    <label for="manual-length-value">Enter number:</label>
+                    <input type="number" id="manual-length-value" min="1" max="100" value="10" class="length-input">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mode-dropdown-actions">
+                <button class="btn-apply" id="apply-mode-btn">Apply</button>
+                <button class="btn-cancel" id="cancel-mode-btn">Cancel</button>
+              </div>
             </div>
-            <div class="script-text" id="script-text">
-              <div class="loading">Loading dialogue...</div>
+          </div>
+
+          <!-- Conversation Block with Navigation Buttons -->
+          <div class="conversation-block-wrapper">
+            <!-- Left Side Panel - Current Group Members -->
+            <div class="group-members-panel" id="group-members-panel">
+              <div class="group-members-header">
+                <h3>Current Group</h3>
+                <span class="group-info" id="group-info">4 people for 4 conversations</span>
+              </div>
+              <div class="group-members-list" id="group-members-list">
+                <div class="member-item">-</div>
+                <div class="member-item">-</div>
+                <div class="member-item">-</div>
+                <div class="member-item">-</div>
+              </div>
+            </div>
+
+            <!-- Conversation Block -->
+            <div class="conversation-block">
+              <!-- Navigation Buttons on the right side -->
+              <div class="btn-cons">
+                <button class="btn-up-dw" id="prev-line-btn">
+                  <i data-lucide="arrow-up"></i>
+                </button>
+                <button class="btn-up-dw" id="next-line-btn">
+                  <i data-lucide="arrow-down"></i>
+                </button>
+                <button class="btn-up-dw btn-toggle-auto" id="toggle-auto-advance-btn" title="Pause auto scroll" aria-label="Pause auto scroll">
+                  <i data-lucide="pause"></i>
+                </button>
+              </div>
+              <div class="script-text" id="script-text">
+                <div class="loading">Loading dialogue...</div>
+              </div>
             </div>
           </div>
 

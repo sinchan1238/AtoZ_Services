@@ -37,6 +37,12 @@ class LearnHome {
             });
         }
 
+        // Add 4-person group button
+        const addGroupBtn = document.getElementById('add-group-btn');
+        if (addGroupBtn) {
+            addGroupBtn.addEventListener('click', () => this.addFourPersonGroup());
+        }
+
         // Start learning button
         const startBtn = document.getElementById('start-learning-btn');
         if (startBtn) {
@@ -118,6 +124,76 @@ class LearnHome {
         // Clear input
         input.value = '';
         Utils.showToast(`${formattedName} added and selected for studies`, 'success');
+    }
+
+    addFourPersonGroup() {
+        const input = document.getElementById('learner-input');
+        const nameInput = input.value.trim();
+
+        if (!nameInput) {
+            Utils.showToast('Please enter names separated by commas (e.g., Alice, Bob, Charlie, David)', 'warning');
+            return;
+        }
+
+        // Split by comma and process each name
+        const names = nameInput.split(',').map(n => n.trim()).filter(n => n.length > 0);
+
+        if (names.length === 0) {
+            Utils.showToast('Please enter at least one name', 'warning');
+            return;
+        }
+
+        // Take up to 4 names (if more provided, take first 4)
+        let namesToAdd = names.slice(0, 4);
+        if (names.length > 4) {
+            Utils.showToast('Only the first 4 names will be added', 'info');
+        }
+
+        const addedNames = [];
+        const skippedNames = [];
+
+        namesToAdd.forEach(name => {
+            if (!Utils.validateInput(name, 'name')) {
+                skippedNames.push(name);
+                return;
+            }
+
+            const formattedName = Utils.formatName(name);
+
+            // Check for duplicates
+            if (this.learners.some(learner => learner.name.toLowerCase() === formattedName.toLowerCase())) {
+                skippedNames.push(formattedName);
+                return;
+            }
+
+            // Create new learner
+            const newLearner = {
+                id: Utils.generateId(),
+                name: formattedName
+            };
+
+            this.learners.push(newLearner);
+            this.selectedLearners.push(newLearner.id);
+            addedNames.push(formattedName);
+        });
+
+        if (addedNames.length > 0) {
+            this.saveLearners();
+            this.saveSelectedLearners();
+            this.refreshTable();
+            this.updateCounts();
+
+            // Clear input
+            input.value = '';
+            
+            let message = `${addedNames.length} learner(s) added: ${addedNames.join(', ')}`;
+            if (skippedNames.length > 0) {
+                message += `. Skipped (duplicates/invalid): ${skippedNames.join(', ')}`;
+            }
+            Utils.showToast(message, 'success');
+        } else {
+            Utils.showToast('No valid names were added. Please check for duplicates or invalid names.', 'error');
+        }
     }
 
     deleteLearner(id) {
